@@ -1,0 +1,65 @@
+{
+  "model_type": "RandomForestClassifier (80 trees, max_depth=14, min_samples_leaf=10)",
+  "features": [
+    "temp_c",
+    "hum_pct",
+    "mq5_rs_r0",
+    "mq5_dv_dt",
+    "mq135_rs_r0",
+    "mq135_dv_dt"
+  ],
+  "dataset_note": "Trained/tested on synthetic 8-state benchmark; real & hybrid rows held out separately.",
+  "synthetic_train_rows": 240000,
+  "synthetic_test_rows": 60000,
+  "metrics_8class": {
+    "accuracy": 0.99418,
+    "macro_f1": 0.99419,
+    "weighted_f1": 0.99419,
+    "macro_precision": 0.99419,
+    "macro_recall": 0.99418,
+    "macro_roc_auc": 0.99981,
+    "log_loss": 0.02654
+  },
+  "metrics_binary": {
+    "accuracy": 0.99778,
+    "precision": 0.9988,
+    "recall": 0.99867,
+    "f1": 0.99873,
+    "macro_f1": 0.99494,
+    "brier_score": 0.00184
+  },
+  "real_hardware_holdout": {
+    "real": {
+      "samples": 3000,
+      "expected_class": "NORMAL",
+      "accuracy": 0.9657,
+      "predicted_distribution": {
+        "NORMAL": 2897,
+        "AQ_WARN": 103
+      }
+    },
+    "hybrid_real_mq135": {
+      "samples": 2000,
+      "expected_class": "AQ_WARN",
+      "accuracy": 1.0,
+      "predicted_distribution": {
+        "AQ_WARN": 2000
+      }
+    }
+  },
+  "feature_importances": {
+    "temp_c": 0.23312,
+    "hum_pct": 0.23629,
+    "mq5_rs_r0": 0.2431,
+    "mq5_dv_dt": 0.04218,
+    "mq135_rs_r0": 0.22225,
+    "mq135_dv_dt": 0.02305
+  },
+  "calibration_baseline": {
+    "mq5_v_base": 0.6149,
+    "mq135_v_base": 0.4746,
+    "temp_base_c": 21.16,
+    "hum_base_pct": 48.58
+  },
+  "runtime_seconds": 167.6
+}
