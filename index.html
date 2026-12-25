@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENVIROGUARD AI — Smart Environmental Safety & ML Platform</title>
+  <style>
+    :root {
+      --bg: #050a14;
+      --bg-grad:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(245, 158, 11, 0.08), transparent 40%),
+        #050a14;
+      --panel: rgba(15, 23, 42, 0.88);
+      --surface: #070e1d;
+      --border: rgba(148, 163, 184, 0.17);
+      --text: #f1f5f9;
+      --soft: #cbd5e1;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --orange: #fb923c;
+      --red: #ef4444;
+      --violet: #a78bfa;
+      --radius: 18px;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+    * { box-sizing: border-box; font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg-grad); background-attachment: fixed;
+      color: var(--text); min-height: 100vh; line-height: 1.5;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #070d1b; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+
+    .app { max-width: 1520px; margin: 0 auto; padding: 22px 26px 80px; }
+    @media (max-width: 768px) { .app { padding: 14px 12px 54px; } }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+      background: var(--panel); backdrop-filter: blur(16px); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 22px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-logo {
+      width: 50px; height: 50px; border-radius: 14px; flex-shrink: 0;
+      background: linear-gradient(135deg, #059669, #0284c7);
+      display: grid; place-items: center; font-weight: 900; font-size: 1.15rem; color: #fff;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.35);
+    }
+    .brand h1 { margin: 0; font-size: 1.24rem; font-weight: 800; }
+    .brand p { margin: 3px 0 0; font-size: 0.8rem; color: var(--muted); }
+
+    .pills { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px;
+      font-size: 0.77rem; font-weight: 700; border: 1px solid rgba(148,163,184,0.24);
+      background: rgba(30,41,59,0.7); color: #cbd5e1; white-space: nowrap;
+    }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .pill.ok { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+    .pill.ok .dot { background: var(--emerald); box-shadow: 0 0 9px var(--emerald); }
+    .pill.info { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.45); }
+    .pill.info .dot { background: var(--cyan); }
+    .pill.warn { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(245,158,11,0.45); }
+    .pill.warn .dot { background: var(--amber); }
+    .pill.danger { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.5); }
+    .pill.danger .dot { background: var(--red); box-shadow: 0 0 9px var(--red); }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 13px 18px; margin-bottom: 20px; box-shadow: var(--shadow);
+    }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: #0a1224; color: var(--soft);
+      padding: 10px 17px; border-radius: 11px; font-weight: 700; font-size: 0.85rem;
+      cursor: pointer; transition: 0.18s;
+    }
+    .tab-btn:hover { border-color: var(--cyan); color: #fff; }
+    .tab-btn.active { background: rgba(16,185,129,0.18); border-color: var(--emerald); color: #fff; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button.btn {
+      border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 0.81rem;
+      cursor: pointer; transition: 0.16s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    button.btn:hover { filter: brightness(1.09); transform: translateY(-1px); }
+    .btn-ok { background: var(--emerald); color: #022c22; }
+    .btn-cyan { background: var(--cyan); color: #082f49; }
+    .btn-warn { background: var(--amber); color: #271500; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-violet { background: var(--violet); color: #1e1b4b; }
+    .btn-ghost { background: #1e293b; color: #e2e8f0; border: 1px solid var(--border); }
+
+    /* Hazard Alert Banner */
+    .hazard-banner {
+      display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+      padding: 16px 22px; border-radius: 16px; margin-bottom: 20px;
+      background: linear-gradient(90deg, rgba(153,27,27,0.92), rgba(220,38,38,0.88));
+      border: 1px solid #f87171; color: #fff; animation: pulseRed 1.2s infinite alternate;
+    }
+    .hazard-banner.warn-mode {
+      background: linear-gradient(90deg, rgba(146,64,14,0.88), rgba(217,119,6,0.82));
+      border-color: #fbbf24; animation: none;
+    }
+    .hazard-banner.show { display: flex; }
+    @keyframes pulseRed { from { box-shadow: 0 0 10px rgba(239,68,68,0.35); } to { box-shadow: 0 0 28px rgba(239,68,68,0.88); } }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .section-block { margin-bottom: 28px; }
+    .section-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid rgba(148,163,184,0.14);
+    }
+    .eyebrow { font-size: 0.72rem; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--emerald); }
+    .stitle { margin: 2px 0 0; font-size: 1.18rem; font-weight: 800; color: #f8fafc; }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px 22px; box-shadow: var(--shadow);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .card-head h3 { margin: 0; font-size: 1rem; font-weight: 800; color: #f8fafc; }
+    .card-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 1180px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 960px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
+
+    /* Authentic 16x2 Physical LCD Mirror */
+    .lcd-bezel {
+      background: #0b1320; border: 3px solid #334155; border-radius: 14px; padding: 14px 16px;
+      box-shadow: inset 0 0 22px rgba(0,0,0,0.8);
+    }
+    .lcd-screen {
+      background: linear-gradient(180deg, #1b4d2e, #123b22);
+      border: 2px solid #064e3b; border-radius: 8px; padding: 14px 18px;
+      font-family: "Courier New", Consolas, monospace; font-size: 1.48rem; font-weight: 800;
+      letter-spacing: 2.5px; color: #b7ffcf; text-shadow: 0 0 8px rgba(110, 231, 183, 0.55);
+      line-height: 1.45; white-space: pre; overflow-x: auto;
+    }
+    @media (max-width: 540px) { .lcd-screen { font-size: 1.05rem; letter-spacing: 1.5px; } }
+
+    /* KPI / Sensor Cards */
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; position: relative; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .kpi::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--emerald), var(--cyan)); }
+    .kpi .kl { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .kpi .kv { font-size: 1.85rem; font-weight: 800; margin: 8px 0 4px; letter-spacing: -0.4px; }
+    .kpi .ks { font-size: 0.78rem; color: var(--soft); }
+
+    /* 7 Hazard Simulation Buttons */
+    .sim-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 1020px) { .sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .sim-btn {
+      text-align: left; padding: 12px 14px; border-radius: 12px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      transition: 0.18s; display: flex; flex-direction: column; gap: 4px;
+    }
+    .sim-btn:hover { border-color: var(--cyan); transform: translateY(-2px); background: #0e1a33; }
+    .sim-btn.active { border-color: var(--amber); background: rgba(245,158,11,0.16); box-shadow: 0 0 16px rgba(245,158,11,0.22); }
+    .sim-btn .st { font-weight: 800; font-size: 0.86rem; }
+    .sim-btn .sd { font-size: 0.73rem; color: var(--muted); }
+
+    /* Pump indicators */
+    .pump-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+    }
+    .pump-badge {
+      padding: 5px 12px; border-radius: 999px; font-weight: 800; font-size: 0.78rem;
+      background: #1e293b; color: #94a3b8;
+    }
+    .pump-badge.on { background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid var(--emerald); box-shadow: 0 0 12px rgba(16,185,129,0.35); }
+
+    /* Probability Bars */
+    .prob-row { display: grid; grid-template-columns: 155px 1fr 48px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.79rem; }
+    .bar-bg { height: 9px; background: #070d1b; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fg { height: 100%; width: 0%; background: linear-gradient(90deg, #0ea5e9, #10b981); transition: width 0.25s; }
+
+    /* Advice Panel */
+    .advice-list { margin: 8px 0 0; padding-left: 18px; color: var(--soft); font-size: 0.86rem; }
+    .advice-list li { margin-bottom: 6px; }
+    .first-aid-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 11px;
+      background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); font-size: 0.84rem;
+    }
+
+    /* Graphs */
+    canvas.graph {
+      width: 100%; height: 235px; display: block;
+      background: var(--surface); border: 1px solid rgba(148,163,184,0.14); border-radius: 12px;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.76rem; color: var(--soft); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    /* Voice Chat Feed */
+    .chat-feed {
+      height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 13px; margin-bottom: 12px;
+    }
+    .msg { max-width: 85%; padding: 10px 14px; border-radius: 13px; font-size: 0.87rem; word-wrap: break-word; }
+    .msg.user { align-self: flex-end; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.35); color: #e0f2fe; }
+    .msg.assistant { align-self: flex-start; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.35); color: #d1fae5; }
+    .msg .mm { font-size: 0.7rem; color: var(--muted); font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; gap: 10px; }
+
+    /* Inputs */
+    input[type="text"], input[type="number"], select {
+      background: var(--surface); border: 1px solid #334155; color: var(--text);
+      padding: 10px 13px; border-radius: 10px; font-size: 0.87rem; outline: none;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 0.83rem; font-weight: 700; color: var(--soft); display: flex; justify-content: space-between; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; max-height: 480px; overflow-y: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #091224; color: var(--cyan); font-weight: 700; position: sticky; top: 0; z-index: 2; }
+    tr:hover td { background: rgba(56,189,248,0.05); }
+
+    /* AI Results Image Gallery */
+    .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 960px) { .gallery { grid-template-columns: 1fr; } }
+    .img-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .img-card img {
+      width: 100%; border-radius: 10px; background: #fff; cursor: zoom-in;
+      border: 1px solid var(--border); transition: transform 0.2s;
+    }
+    .img-card img:hover { transform: scale(1.01); }
+
+    /* Lightbox Modal */
+    #lightbox {
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.92); z-index: 1000;
+      display: none; align-items: center; justify-content: center; flex-direction: column; padding: 24px;
+    }
+    #lightbox.show { display: flex; }
+    #lightbox img { max-width: 95vw; max-height: 84vh; border-radius: 12px; background: #fff; }
+
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 999; display: none;
+      background: #0f172a; color: #f8fafc; border: 1px solid var(--emerald);
+      padding: 12px 18px; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.6); font-size: 0.86rem; font-weight: 600;
+    }
+    #toast.show { display: block; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">EG</div>
+      <div>
+        <h1>ENVIROGUARD AI — Smart Environmental Safety Platform</h1>
+        <p id="netInfo">MQ-5 Combustible Gas &middot; MQ-135 Air Quality &middot; DHT22 &middot; 8-State Random Forest (99.42%) &middot; Gemini Live</p>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill" id="wsPill"><span class="dot"></span>Connecting...</span>
+      <span class="pill warn" id="detPill"><span class="dot"></span>Monitor-Only</span>
+      <span class="pill info" id="voicePill"><span class="dot"></span>Voice: Init</span>
+      <span class="pill ok" id="harmPill"><span class="dot"></span>SAFE</span>
+    </div>
+  </header>
+
+  <!-- ACTIVE HAZARD BANNER -->
+  <div class="hazard-banner" id="hazardBanner">
+    <div>
+      <strong style="font-size:1.05rem;" id="hazardTitle">HAZARD DETECTED</strong>
+      <div id="hazardDesc" style="font-size:0.86rem;margin-top:4px;"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-ghost" onclick="sendCmd('stop_simulation')">Stop Sim / Reset</button>
+      <button class="btn btn-warn" onclick="sendCmd('detect', {enabled: false})">Pause Detection &amp; Pumps</button>
+    </div>
+  </div>
+
+  <!-- NAVIGATION & QUICK ACTIONS -->
+  <div class="toolbar">
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="live" onclick="openTab('live')">Live Monitor &amp; Control</button>
+      <button class="tab-btn" data-tab="manual" onclick="openTab('manual')">Manual Sensor Lab</button>
+      <button class="tab-btn" data-tab="events" onclick="openTab('events')">Events Log &amp; Memory (<span id="evtCountBadge">0</span>)</button>
+      <button class="tab-btn" data-tab="results" onclick="openTab('results')">AI Results &amp; Confusion Matrix</button>
+    </nav>
+    <div class="actions">
+      <button class="btn btn-ok" id="btnDetectToggle" onclick="toggleDetection()">Enable Active Detection</button>
+      <button class="btn btn-cyan" onclick="sendCmd('safe_announce')">Metro Safe Check</button>
+      <button class="btn btn-violet" onclick="downloadExcel()">Download Excel (.xlsx)</button>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 1: LIVE MONITOR, LCD MIRROR, 7 SIM MODES, GRAPHS & VOICE STUDIO    -->
+  <!-- ====================================================================== -->
+  <section id="tab-live" class="tab-panel active">
+
+    <!-- 01. LCD MIRROR + PUMP & DETECTION CONTROLS -->
+    <div class="section-block">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Live Physical 16&times;2 LCD Mirror</h3>
+              <div class="card-sub">Synchronized in real time with the Raspberry Pi I2C LCD (0x27)</div>
+            </div>
+            <span class="pill info" id="statePill"><span class="dot"></span>NORMAL (100%)</span>
+          </div>
+          <div class="lcd-bezel">
+            <div class="lcd-screen" id="lcdMirror">M:NORMAL        
+OUT:0 IN:0  100%</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:0.8rem;color:var(--muted);">
+            <span id="modeLegend">Prefixes: M=Monitor-Only | D=Detection ON | S=Simulation | L=Manual Lab</span>
+            <span id="simTimerText">Live Physical Sensors</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Dual Air Pumps &amp; System Mode</h3>
+              <div class="card-sub">Exhaust (Air OUT - GPIO17) &amp; Intake (Air IN - GPIO27)</div>
+            </div>
+            <span class="pill info" id="pumpModePill"><span class="dot"></span>AUTO</span>
+          </div>
+          <div class="grid-2" style="gap:12px;margin-bottom:14px;">
+            <div class="pump-box">
+              <div><strong>Exhaust Pump</strong><div style="font-size:0.75rem;color:var(--muted);">Air OUT (GPIO 17)</div></div>
+              <span class="pump-badge" id="exPumpBadge">OFF</span>
+            </div>
+            <div class="pump-box">
+              <div><strong>Intake Pump</strong><div style="font-size:0.75rem;color:var(--muted);">Fresh Air IN (GPIO 27)</div></div>
+              <span class="pump-badge" id="inPumpBadge">OFF</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;">
+            <button class="btn btn-cyan" onclick="sendCmd('pump_mode', {mode:'AUTO'})">AUTO (AI)</button>
+            <button class="btn btn-ok" onclick="sendCmd('pump_mode', {mode:'BOTH_ON'})">Both ON</button>
+            <button class="btn btn-ghost" onclick="sendCmd('pump_mode', {mode:'EXHAUST_ONLY'})">Exhaust Only</button>
+            <button class="btn btn-ghost" onclick="sendCmd('pump_mode', {mode:'INTAKE_ONLY'})">Intake Only</button>
+            <button class="btn btn-danger" onclick="sendCmd('pump_mode', {mode:'ALL_OFF'})">All OFF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02. LIVE SENSORS, METHANE/CO2-EQ PPM & HARMFULNESS -->
+    <div class="section-block">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">01 // Real-Time Sensor Telemetry &amp; Gas Analysis</div>
+          <h2 class="stitle">Combustible Gas (Methane/LPG), Air Quality (CO2-eq), Temperature &amp; Humidity</h2>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="kpi">
+          <div class="kl">MQ-5 Combustible Gas (Methane / LPG)</div>
+          <div class="kv" id="kpiMethane" style="color:var(--amber);">0 ppm</div>
+          <div class="ks" id="kpiMq5Sub">0.61 V | Gas Index: 0% | Safe (&lt;200 ppm)</div>
+        </div>
+        <div class="kpi">
+          <div class="kl">MQ-135 Air Quality &amp; Smoke (CO2-eq)</div>
+          <div class="kv" id="kpiCo2" style="color:var(--cyan);">400 ppm</div>
+          <div class="ks" id="kpiMq135Sub">0.47 V | Air Quality: 100% | Fresh &amp; Clean</div>
+        </div>
+        <div class="kpi">
+          <div class="kl">DHT22 Ambient Temperature</div>
+          <div class="kv" id="kpiTemp" style="color:var(--orange);">21.2 &deg;C</div>
+          <div class="ks" id="kpiTempSub">Thermal Status: Optimal Indoor Range</div>
+        </div>
+        <div class="kpi">
+          <div class="kl">DHT22 Relative Humidity</div>
+          <div class="kv" id="kpiHum" style="color:var(--emerald);">48.6 %</div>
+          <div class="ks" id="kpiHumSub">Moisture Status: Comfortable</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03. 7 HAZARD MODE SIMULATOR (WORKS SIDE-BY-SIDE WITH VOICE) -->
+    <div class="section-block">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Interactive 7-Hazard Mode Control &amp; Simulation</h3>
+            <div class="card-sub">Click any hazard mode to inject realistic sensor readings through the real AI model, actuate pumps, update LCD &amp; trigger Air Coach voice briefing</div>
+          </div>
+          <button class="btn btn-ok" onclick="sendCmd('stop_simulation')">Stop Simulation (Return to Live)</button>
+        </div>
+        <div class="sim-grid" id="simGrid"></div>
+      </div>
+    </div>
+
+    <!-- 04. SAFETY ADVICE + AI 8-CLASS PROBABILITIES -->
+    <div class="section-block">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Harmfulness Assessment &amp; Safety Guidance</h3>
+              <div class="card-sub">Real-time protective actions &amp; first-aid protocol for the active state</div>
+            </div>
+            <span class="pill ok" id="adviceHarmPill"><span class="dot"></span>SAFE</span>
+          </div>
+          <div style="font-size:0.9rem;font-weight:700;color:#f8fafc;" id="adviceHeadline">Air quality, temperature, and humidity are stable.</div>
+          <ul class="advice-list" id="safetySteps"></ul>
+          <div class="first-aid-box">
+            <strong style="color:var(--cyan);">First-Aid &amp; Health Guidance:</strong>
+            <span id="firstAidText">No health risk detected.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Live Random Forest Probability Distribution</h3>
+              <div class="card-sub">Real-time inference confidence across all 8 trained environmental states</div>
+            </div>
+            <span class="pill info" id="confBadge"><span class="dot"></span>Confidence: 100%</span>
+          </div>
+          <div id="probBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05. LIVE GRAPHS + VOICE COACH STUDIO -->
+    <div class="section-block">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">02 // Live Telemetry Graphs &amp; Voice Assistant</div>
+          <h2 class="stitle">Real-Time Sensor Trends &amp; Gemini Live Air Coach Studio</h2>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-head">
+            <h3>Gas Concentrations (Methane ppm &amp; CO2-eq ppm)</h3>
+            <div class="legend">
+              <span><i style="background:#f59e0b"></i>Methane/LPG (ppm)</span>
+              <span><i style="background:#38bdf8"></i>CO2-eq (ppm)</span>
+            </div>
+          </div>
+          <canvas class="graph" id="gGasPpm"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Temperature (&deg;C), Humidity (%) &amp; Air Quality (%)</h3>
+            <div class="legend">
+              <span><i style="background:#fb923c"></i>Temp (&deg;C)</span>
+              <span><i style="background:#10b981"></i>Humidity (%)</span>
+              <span><i style="background:#a78bfa"></i>Air Quality (%)</span>
+            </div>
+          </div>
+          <canvas class="graph" id="gTempHum"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Gemini Live — Air Coach Studio (Background Voice Synced)</h3>
+            <div class="card-sub">Voice runs continuously on Raspberry Pi even when this webpage is closed</div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-ok" onclick="sendCmd('wake_voice')">Wake Voice</button>
+            <button class="btn btn-warn" onclick="sendCmd('sleep_voice')">Standby Sleep</button>
+            <button class="btn btn-ghost" id="muteBtn" onclick="sendCmd('toggle_mute')">Mic Active</button>
+          </div>
+        </div>
+        <div class="chat-feed" id="chatFeed">
+          <div class="msg assistant">
+            <div class="mm"><span>Air Coach</span><span>Ready</span></div>
+            Live voice transcript and system alerts stream here automatically. Speak naturally or send a command below.
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <input type="text" id="chatInput" style="flex:1;" placeholder="Ask Air Coach (Arabic or English), e.g., 'What is the methane level?' or 'Simulate smoke'..." onkeydown="if(event.key==='Enter') sendVoiceText()" />
+          <button class="btn btn-cyan" onclick="sendVoiceText()">Send to Air Coach</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 2: MANUAL SENSOR INPUT LAB (DRY-RUN OR LIVE INJECT)                -->
+  <!-- ====================================================================== -->
+  <section id="tab-manual" class="tab-panel">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Custom Sensor Testing Lab</div>
+        <h2 class="stitle">Manual Sensor Input Simulator (Test AI Model or Inject Live into Hardware)</h2>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Enter Custom Sensor Readings</h3>
+            <div class="card-sub">Adjust Temperature, Humidity, MQ-5 (Methane/LPG), and MQ-135 (Smoke/Air Quality)</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label><span>Temperature (&deg;C)</span><strong id="lblManTemp" style="color:var(--orange);">22.0 &deg;C</strong></label>
+          <input type="range" id="manTemp" min="10" max="60" step="0.5" value="22" oninput="syncManualInputs('temp')" />
+          <input type="number" id="manTempNum" min="10" max="60" step="0.5" value="22" oninput="syncManualSliders('temp')" />
+        </div>
+
+        <div class="field">
+          <label><span>Relative Humidity (%)</span><strong id="lblManHum" style="color:var(--emerald);">48.0 %</strong></label>
+          <input type="range" id="manHum" min="10" max="98" step="1" value="48" oninput="syncManualInputs('hum')" />
+          <input type="number" id="manHumNum" min="10" max="98" step="1" value="48" oninput="syncManualSliders('hum')" />
+        </div>
+
+        <div class="field">
+          <label><span>MQ-5 Voltage — Combustible Gas / Methane (V)</span><strong id="lblManMq5" style="color:var(--amber);">0.62 V</strong></label>
+          <input type="range" id="manMq5" min="0.30" max="3.20" step="0.02" value="0.62" oninput="syncManualInputs('mq5')" />
+          <input type="number" id="manMq5Num" min="0.30" max="3.20" step="0.01" value="0.62" oninput="syncManualSliders('mq5')" />
+        </div>
+
+        <div class="field">
+          <label><span>MQ-135 Voltage — Smoke / Air Quality (V)</span><strong id="lblManMq135" style="color:var(--cyan);">0.48 V</strong></label>
+          <input type="range" id="manMq135" min="0.30" max="3.20" step="0.02" value="0.48" oninput="syncManualInputs('mq135')" />
+          <input type="number" id="manMq135Num" min="0.30" max="3.20" step="0.01" value="0.48" oninput="syncManualSliders('mq135')" />
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;">
+          <button class="btn btn-ghost" onclick="setManualPreset(22,48,0.62,0.48)">Preset: Normal</button>
+          <button class="btn btn-ghost" onclick="setManualPreset(21,84,0.62,0.50)">Preset: High Humidity</button>
+          <button class="btn btn-ghost" onclick="setManualPreset(24,45,1.85,0.60)">Preset: Methane Leak</button>
+          <button class="btn btn-ghost" onclick="setManualPreset(44,28,0.95,2.20)">Preset: Smoke + Fire</button>
+          <button class="btn btn-ghost" onclick="setManualPreset(48,65,2.60,2.50)">Preset: Critical All</button>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+          <button class="btn btn-cyan" onclick="runManualEval()">Evaluate with AI (Dry-Run Only)</button>
+          <button class="btn btn-danger" onclick="runManualInject()">Inject Live (Actuate Pumps, LCD &amp; Voice)</button>
+          <button class="btn btn-ok" onclick="sendCmd('stop_simulation')">Stop Injection</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Manual Test AI Prediction &amp; Safety Result</h3>
+            <div class="card-sub">Live output from trained RandomForestClassifier (enviroguard_model.joblib)</div>
+          </div>
+          <span class="pill info" id="manHarmPill"><span class="dot"></span>Awaiting Test</span>
+        </div>
+        <div id="manualResultBox" style="font-size:0.9rem;color:var(--soft);">
+          Adjust the sensor sliders on the left and click <strong>Evaluate with AI</strong> to predict the environmental class, estimated Methane &amp; CO2-eq ppm, harmfulness rating, pump recommendation, and medical/safety advice — or click <strong>Inject Live</strong> to test on the physical Raspberry Pi hardware!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 3: HAZARD EVENTS LOG, PERSISTENT MEMORY & EXCEL EXPORT             -->
+  <!-- ====================================================================== -->
+  <section id="tab-events" class="tab-panel">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Persistent SQLite Memory &amp; Incident Archive</div>
+        <h2 class="stitle">Recorded Environmental Events, High Humidity Logs &amp; Excel Export</h2>
+      </div>
+      <div class="actions">
+        <button class="btn btn-ok" onclick="downloadExcel()">Download Full Excel (.xlsx)</button>
+        <button class="btn btn-ghost" onclick="refreshMemory()">Refresh Log</button>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:20px;">
+      <div class="kpi"><div class="kl">Total Logged Events</div><div class="kv" id="memTotalEvents" style="color:var(--cyan);">0</div><div class="ks">Live, Simulated &amp; Manual</div></div>
+      <div class="kpi"><div class="kl">Harmful Incidents</div><div class="kv" id="memHarmfulEvents" style="color:var(--red);">0</div><div class="ks">Require ventilation/action</div></div>
+      <div class="kpi"><div class="kl">Telemetry Snapshots</div><div class="kv" id="memTelemetryRows" style="color:var(--emerald);">0</div><div class="ks">Saved in SQLite for Excel</div></div>
+      <div class="kpi"><div class="kl">Voice Memory Turns</div><div class="kv" id="memMsgCount" style="color:var(--violet);">0</div><div class="ks" id="memSessionsSub">0 sessions</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:22px;">
+      <div class="card-head">
+        <div>
+          <h3>Recorded Hazard &amp; State Events (Live + Simulations + Manual Lab)</h3>
+          <div class="card-sub">Every state change (including HIGH_HUMIDITY, LPG_METHANE_LEAK, etc.) is automatically saved with full readings</div>
+        </div>
+        <select id="evtStateFilter" onchange="renderEventsTable()">
+          <option value="ALL">All States</option>
+          <option value="HIGH_HUMIDITY">HIGH_HUMIDITY</option>
+          <option value="HIGH_TEMP">HIGH_TEMP</option>
+          <option value="HOT_HUMID">HOT_HUMID</option>
+          <option value="AIR_QUALITY_WARN">AIR_QUALITY_WARN</option>
+          <option value="LPG_METHANE_LEAK">LPG_METHANE_LEAK</option>
+          <option value="SMOKE_HEAT_RISK">SMOKE_HEAT_RISK</option>
+          <option value="CRITICAL_MULTI_HAZARD">CRITICAL_MULTI_HAZARD</option>
+          <option value="NORMAL">NORMAL</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Source</th>
+              <th>State</th>
+              <th>Harmfulness</th>
+              <th>Temp (&deg;C)</th>
+              <th>Hum (%)</th>
+              <th>MQ-5 / CH4</th>
+              <th>MQ-135 / CO2-eq</th>
+              <th>Pumps (OUT/IN)</th>
+              <th>Advice</th>
+            </tr>
+          </thead>
+          <tbody id="eventsBody">
+            <tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">No events logged yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>Persistent Voice Memory Archive</h3>
+          <div class="card-sub">Saved conversation history from SQLite</div>
+        </div>
+      </div>
+      <div class="table-wrap" style="max-height:320px;">
+        <table>
+          <thead><tr><th>Timestamp</th><th>Role</th><th>Message</th></tr></thead>
+          <tbody id="memMessagesBody">
+            <tr><td colspan="3" style="text-align:center;color:var(--muted);padding:18px;">No messages archived yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 4: AI RESULTS, CONFUSION MATRICES & REPORT GALLERY                 -->
+  <!-- ====================================================================== -->
+  <section id="tab-results" class="tab-panel">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Machine Learning Evaluation &amp; Calibration</div>
+        <h2 class="stitle">AI Model Results, Confusion Matrices, Calibration Curves &amp; Report Downloads</h2>
+      </div>
+      <button class="btn btn-ok" onclick="downloadExcel()">Download Excel with Matrices (.xlsx)</button>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:22px;">
+      <div class="kpi"><div class="kl">8-Class Test Accuracy</div><div class="kv" id="resAcc" style="color:var(--emerald);">--%</div><div class="ks" id="resTestRows">Held-out benchmark</div></div>
+      <div class="kpi"><div class="kl">Macro F1-Score</div><div class="kv" id="resF1" style="color:var(--cyan);">--</div><div class="ks" id="resAuc">ROC-AUC: --</div></div>
+      <div class="kpi"><div class="kl">Binary Normal vs Abnormal</div><div class="kv" id="resBinAcc" style="color:var(--violet);">--%</div><div class="ks" id="resBrier">Brier Score: --</div></div>
+      <div class="kpi"><div class="kl">Real Hardware Holdout</div><div class="kv" id="resRealAcc" style="color:var(--amber);">--%</div><div class="ks" id="resRealSub">Excluded from training</div></div>
+    </div>
+
+    <!-- Confusion Matrices -->
+    <div class="grid-2" style="margin-bottom:22px;">
+      <div class="card">
+        <div class="card-head">
+          <h3>8-Class Confusion Matrix</h3>
+          <a class="btn btn-ghost" href="/reports/confusion_matrix_8class.csv?download=1" style="text-decoration:none;">Download CSV</a>
+        </div>
+        <div class="table-wrap" id="cm8Container"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Per-Class Precision, Recall &amp; F1-Score</h3>
+          <a class="btn btn-ghost" href="/reports/classification_report.csv?download=1" style="text-decoration:none;">Download CSV</a>
+        </div>
+        <div class="table-wrap" id="crContainer"></div>
+      </div>
+    </div>
+
+    <!-- Report Files Direct Download Bar -->
+    <div class="card" style="margin-bottom:22px;">
+      <div class="card-head">
+        <div>
+          <h3>All Report Artifacts (Direct Download)</h3>
+          <div class="card-sub">Every chart PNG, Confusion Matrix CSV, Classification Report TXT/CSV &amp; Metrics JSON from ~/enviroguard/reports/</div>
+        </div>
+      </div>
+      <div id="reportFilesList" style="display:flex;flex-wrap:wrap;gap:9px;"></div>
+    </div>
+
+    <!-- 9 High-Resolution Charts Gallery -->
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Visual Evaluation Gallery</div>
+        <h2 class="stitle">Training, Calibration, Confusion Matrix &amp; Hardware Validation Graphs</h2>
+      </div>
+    </div>
+    <div class="gallery" id="reportsGallery"></div>
+  </section>
+</div>
+
+<!-- Lightbox for zooming AI charts -->
+<div id="lightbox" onclick="this.classList.remove('show')">
+  <img id="lightboxImg" src="" alt="Report Chart" />
+  <div id="lightboxCap" style="margin-top:12px;color:#e2e8f0;font-weight:700;"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const host = window.location.hostname || "127.0.0.1";
+  const httpPort = window.location.port || "8080";
+  const wsPort = "8765";
+  var apiBase = () => window.location.origin;
+
+  let ws = null;
+  let retryTimer = null;
+  let latestSnap = {};
+  let memoryData = { stats: {}, events: [], messages: [] };
+  let reportsData = {};
+  let statesMeta = [];
+
+  const N_PTS = 75;
+  const hist = {
+    ch4: Array(N_PTS).fill(0),
+    co2: Array(N_PTS).fill(400),
+    temp: Array(N_PTS).fill(21),
+    hum: Array(N_PTS).fill(48),
+    aq: Array(N_PTS).fill(100),
+  };
+
+  function pushV(arr, v) {
+    arr.push(Number(v) || 0);
+    if (arr.length > N_PTS) arr.shift();
+  }
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function showToast(msg) {
+    if (!msg) return;
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove("show"), 3800);
+  }
+
+  function setPill(id, cls, txt) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = "pill " + (cls || "");
+    el.innerHTML = `<span class="dot"></span>${esc(txt)}`;
+  }
+
+  function openTab(name) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + name).classList.add("active");
+    document.querySelector(`.tab-btn[data-tab="${name}"]`).classList.add("active");
+    if (name === "live") renderGraphs();
+    if (name === "events") refreshMemory();
+    if (name === "results") renderReports();
+  }
+
+  // ---------------- Native HiDPI Canvas Charts ----------------
+  function prepCanvas(cv) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = cv.getBoundingClientRect();
+    const w = Math.max(260, Math.floor(r.width || 520));
+    const h = Math.max(190, Math.floor(r.height || 235));
+    if (cv.width !== w * dpr || cv.height !== h * dpr) {
+      cv.width = w * dpr; cv.height = h * dpr;
+    }
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawChart(id, series, yMax) {
+    const cv = document.getElementById(id);
+    if (!cv) return;
+    const { ctx, w, h } = prepCanvas(cv);
+    const padL = 46, padR = 14, padT = 16, padB = 20;
+    const gw = w - padL - padR, gh = h - padT - padB;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(148,163,184,0.13)";
+    ctx.fillStyle = "#64748b";
+    ctx.font = "11px Consolas, monospace";
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (gh * i) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillText(Math.round(yMax * (1 - i / 4)), 5, y + 4);
+    }
+
+    series.forEach(s => {
+      const d = s.data;
+      if (!d || d.length < 2) return;
+      const minV = s.min ?? 0, maxV = Math.max(s.max ?? yMax, minV + 1);
+      const trace = () => {
+        ctx.beginPath();
+        d.forEach((v, idx) => {
+          const x = padL + (idx / (d.length - 1)) * gw;
+          const n = Math.min(1, Math.max(0, (v - minV) / (maxV - minV)));
+          const y = padT + gh - n * gh;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+      };
+      if (s.fill) {
+        trace();
+        ctx.save();
+        ctx.lineTo(padL + gw, padT + gh); ctx.lineTo(padL, padT + gh); ctx.closePath();
+        ctx.fillStyle = s.fill; ctx.fill(); ctx.restore();
+      }
+      trace();
+      ctx.strokeStyle = s.color; ctx.lineWidth = 2.3; ctx.lineJoin = "round"; ctx.stroke();
+    });
+  }
+
+  function renderGraphs() {
+    const gasMax = Math.max(1500, ...hist.ch4, ...hist.co2);
+    drawChart("gGasPpm", [
+      { data: hist.co2, min: 0, max: gasMax, color: "#38bdf8", fill: "rgba(56,189,248,0.12)" },
+      { data: hist.ch4, min: 0, max: gasMax, color: "#f59e0b", fill: "rgba(245,158,11,0.12)" },
+    ], gasMax);
+
+    drawChart("gTempHum", [
+      { data: hist.hum, min: 0, max: 100, color: "#10b981", fill: "rgba(16,185,129,0.10)" },
+      { data: hist.aq, min: 0, max: 100, color: "#a78bfa" },
+      { data: hist.temp, min: 0, max: 100, color: "#fb923c" },
+    ], 100);
+  }
+
+  // ---------------- Telemetry & UI Updates ----------------
+  function harmClass(lvl) {
+    if (lvl === "CRITICAL" || lvl === "HAZARDOUS") return "danger";
+    if (lvl === "UNHEALTHY") return "warn";
+    if (lvl === "ADVISORY") return "info";
+    return "ok";
+  }
+
+  function buildSimButtons(states) {
+    statesMeta = states || [];
+    const grid = document.getElementById("simGrid");
+    const hazards = statesMeta.filter(s => s.state_id > 0);
+    grid.innerHTML = hazards.map(s => `
+      <button class="sim-btn" id="simBtn-${s.state_id}" onclick="sendCmd('simulate', {state: ${s.state_id}, duration: 60})">
+        <span class="st">${s.state_id}. ${esc(s.display_name)}</span>
+        <span class="sd">${esc(s.state_name)} &middot; ${s.recommended_pumps} Pump(s) &middot; ${esc(s.harmfulness_level)}</span>
+      </button>
+    `).join("") + `
+      <button class="sim-btn" style="border-color:rgba(16,185,129,0.45);" onclick="sendCmd('stop_simulation')">
+        <span class="st" style="color:#6ee7b7;">0. Return to Normal / Live</span>
+        <span class="sd">Stop active simulation or manual injection</span>
+      </button>
+    `;
+  }
+
+  function updateTelemetry(d) {
+    if (!d || !d.state_name) return;
+    latestSnap = d;
+
+    // Top pills & Detection toggle button
+    const detOn = !!d.detection_active;
+    setPill("detPill", detOn ? "ok" : "warn", detOn ? "Detection: ACTIVE" : "Monitor-Only (Pumps Safe)");
+    const detBtn = document.getElementById("btnDetectToggle");
+    detBtn.textContent = detOn ? "Pause Detection (Pumps OFF)" : "Enable Active Detection";
+    detBtn.className = "btn " + (detOn ? "btn-warn" : "btn-ok");
+
+    const hCls = harmClass(d.harmfulness_level);
+    setPill("harmPill", hCls, `${d.harmfulness_level || "SAFE"}`);
+    setPill("adviceHarmPill", hCls, `${d.harmfulness_level || "SAFE"}`);
+    setPill("statePill", d.state_id === 0 ? "ok" : hCls, `${d.state_name} (${Math.round((d.confidence || 0) * 100)}%)`);
+    setPill("confBadge", "info", `Confidence: ${((d.confidence || 0) * 100).toFixed(1)}%`);
+    setPill("pumpModePill", d.pump_mode === "AUTO" ? "info" : "warn", `Mode: ${d.pump_mode}`);
+
+    // Physical LCD Mirror
+    const l1 = (d.lcd_line1 || "M:NORMAL").padEnd(16, " ").slice(0, 16);
+    const l2 = (d.lcd_line2 || "OUT:0 IN:0 100%").padEnd(16, " ").slice(0, 16);
+    document.getElementById("lcdMirror").textContent = l1 + "\n" + l2;
+
+    document.getElementById("simTimerText").textContent = d.manual_active
+      ? `MANUAL LAB INJECTION (${d.simulation_remaining_s}s left)`
+      : (d.simulation_active ? `SIMULATION ACTIVE (${d.simulation_remaining_s}s left)` : "Live Physical Sensors");
+
+    // Pumps
+    const ex = document.getElementById("exPumpBadge");
+    ex.textContent = d.exhaust_pump_on ? "RUNNING (ON)" : "OFF";
+    ex.className = "pump-badge" + (d.exhaust_pump_on ? " on" : "");
+    const inn = document.getElementById("inPumpBadge");
+    inn.textContent = d.intake_pump_on ? "RUNNING (ON)" : "OFF";
+    inn.className = "pump-badge" + (d.intake_pump_on ? " on" : "");
+
+    // Sensor KPIs
+    document.getElementById("kpiMethane").textContent = `${Number(d.methane_ppm || 0).toFixed(0)} ppm`;
+    document.getElementById("kpiMq5Sub").textContent = `${Number(d.mq5_v || 0).toFixed(2)} V | Gas: ${d.mq5_gas_pct}% | ${d.methane_status || ""}`;
+    document.getElementById("kpiCo2").textContent = `${Number(d.co2_eq_ppm || 400).toFixed(0)} ppm`;
+    document.getElementById("kpiMq135Sub").textContent = `${Number(d.mq135_v || 0).toFixed(2)} V | AQ: ${d.air_quality_pct}% | ${d.air_status || ""}`;
+    document.getElementById("kpiTemp").textContent = `${Number(d.temp_c || 0).toFixed(1)} °C`;
+    document.getElementById("kpiTempSub").textContent = d.temp_c > 30 ? "Elevated Thermal Level" : "Optimal Indoor Range";
+    document.getElementById("kpiHum").textContent = `${Number(d.hum_pct || 0).toFixed(1)} %`;
+    document.getElementById("kpiHumSub").textContent = d.hum_pct >= 70 ? "High Humidity (Condensation Risk)" : "Comfortable Range";
+
+    // Highlight active sim button
+    document.querySelectorAll(".sim-btn").forEach(b => b.classList.remove("active"));
+    if (d.simulation_active || d.state_id > 0) {
+      const ab = document.getElementById("simBtn-" + d.state_id);
+      if (ab) ab.classList.add("active");
+    }
+
+    // Hazard Banner
+    const banner = document.getElementById("hazardBanner");
+    if (d.state_id > 0) {
+      banner.classList.add("show");
+      banner.classList.toggle("warn-mode", d.harmfulness_level === "ADVISORY" || d.harmfulness_level === "UNHEALTHY");
+      document.getElementById("hazardTitle").textContent = `${d.display_name} (${d.harmfulness_level}) — ${d.simulation_active ? "SIMULATION" : (d.manual_active ? "MANUAL LAB" : "LIVE SENSORS")}`;
+      document.getElementById("hazardDesc").textContent = d.advice || "";
+    } else {
+      banner.classList.remove("show");
+    }
+
+    // Advice & First Aid
+    document.getElementById("adviceHeadline").textContent = `${d.display_name}: ${d.advice || ""}`;
+    const steps = d.safety_steps || [];
+    document.getElementById("safetySteps").innerHTML = steps.map(s => `<li>${esc(s)}</li>`).join("");
+    document.getElementById("firstAidText").textContent = d.first_aid || "No health risk detected.";
+
+    // 8-Class Probability Bars
+    const probs = d.class_probabilities || {};
+    document.getElementById("probBars").innerHTML = Object.entries(probs).map(([k, pct]) => `
+      <div class="prob-row">
+        <span style="color:${k === d.state_name ? '#fff' : 'var(--muted)'};font-weight:${k === d.state_name ? 800 : 600};">${esc(k)}</span>
+        <div class="bar-bg"><div class="bar-fg" style="width:${Math.min(100, Math.max(0, pct))}%;"></div></div>
+        <strong style="text-align:right;color:${pct > 40 ? 'var(--emerald)' : 'var(--muted)'};">${Number(pct).toFixed(1)}%</strong>
+      </div>
+    `).join("");
+
+    // Charts
+    pushV(hist.ch4, d.methane_ppm);
+    pushV(hist.co2, d.co2_eq_ppm);
+    pushV(hist.temp, d.temp_c);
+    pushV(hist.hum, d.hum_pct);
+    pushV(hist.aq, d.air_quality_pct);
+    if (document.getElementById("tab-live").classList.contains("active")) renderGraphs();
+  }
+
+  function updateVoiceUI(v) {
+    if (!v) return;
+    const map = {
+      LIVE: ["ok", "Voice: LIVE"],
+      STANDBY: ["info", "Voice: Standby (Wake Word)"],
+      CONNECTING: ["warn", "Voice: Connecting..."],
+      OFF: ["", "Voice: OFF"],
+    };
+    const [cls, txt] = map[v.status] || ["warn", "Voice: " + v.status];
+    setPill("voicePill", cls, txt);
+    const mb = document.getElementById("muteBtn");
+    mb.textContent = v.mic_muted ? "Mic Muted" : "Mic Active";
+    mb.className = "btn " + (v.mic_muted ? "btn-danger" : "btn-ghost");
+  }
+
+  // ---------------- Transcript Feed ----------------
+  function appendTranscript(role, text, ts) {
+    const feed = document.getElementById("chatFeed");
+    const div = document.createElement("div");
+    div.className = "msg " + (role === "user" ? "user" : "assistant");
+    div.innerHTML = `<div class="mm"><span>${role === "user" ? "You" : "Air Coach"}</span><span>${esc(ts || "")}</span></div><div>${esc(text)}</div>`;
+    feed.appendChild(div);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  function sendVoiceText() {
+    const inp = document.getElementById("chatInput");
+    const txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = "";
+    sendCmd("ask_voice", { text: txt });
+  }
+
+  // ---------------- Manual Sensor Lab ----------------
+  function syncManualInputs(which) {
+    const map = { temp: ["manTemp", "manTempNum", "lblManTemp", " °C"], hum: ["manHum", "manHumNum", "lblManHum", " %"], mq5: ["manMq5", "manMq5Num", "lblManMq5", " V"], mq135: ["manMq135", "manMq135Num", "lblManMq135", " V"] };
+    const [sl, nu, lb, unit] = map[which];
+    const v = document.getElementById(sl).value;
+    document.getElementById(nu).value = v;
+    document.getElementById(lb).textContent = v + unit;
+  }
+  function syncManualSliders(which) {
+    const map = { temp: ["manTemp", "manTempNum", "lblManTemp", " °C"], hum: ["manHum", "manHumNum", "lblManHum", " %"], mq5: ["manMq5", "manMq5Num", "lblManMq5", " V"], mq135: ["manMq135", "manMq135Num", "lblManMq135", " V"] };
+    const [sl, nu, lb, unit] = map[which];
+    const v = document.getElementById(nu).value;
+    document.getElementById(sl).value = v;
+    document.getElementById(lb).textContent = v + unit;
+  }
+  function setManualPreset(t, h, m5, m135) {
+    document.getElementById("manTemp").value = t; syncManualInputs("temp");
+    document.getElementById("manHum").value = h; syncManualInputs("hum");
+    document.getElementById("manMq5").value = m5; syncManualInputs("mq5");
+    document.getElementById("manMq135").value = m135; syncManualInputs("mq135");
+  }
+  function getManualPayload() {
+    return {
+      temp_c: Number(document.getElementById("manTempNum").value),
+      hum_pct: Number(document.getElementById("manHumNum").value),
+      mq5_v: Number(document.getElementById("manMq5Num").value),
+      mq135_v: Number(document.getElementById("manMq135Num").value),
+    };
+  }
+  async function runManualEval() {
+    const res = await postJSON("/api/command", { action: "manual_eval", ...getManualPayload() });
+    if (!res.ok) return showToast(res.error || "Evaluation failed");
+    renderManualResult(res, false);
+  }
+  async function runManualInject() {
+    const res = await postJSON("/api/command", { action: "manual_inject", ...getManualPayload(), duration: 60 });
+    if (!res.ok) return showToast(res.error || "Injection failed");
+    renderManualResult(res.snapshot, true);
+    showToast("Custom values injected LIVE into hardware!");
+  }
+  function renderManualResult(r, isLive) {
+    setPill("manHarmPill", harmClass(r.harmfulness_level), `${r.harmfulness_level} (${isLive ? "LIVE INJECTED" : "DRY-RUN"})`);
+    const probsHtml = Object.entries(r.class_probabilities || {})
+      .sort((a, b) => b[1] - a[1]).slice(0, 4)
+      .map(([k, v]) => `<span class="pill info" style="margin:3px;">${esc(k)}: ${v}%</span>`).join("");
+    document.getElementById("manualResultBox").innerHTML = `
+      <div style="font-size:1.25rem;font-weight:800;color:#fff;margin-bottom:6px;">${esc(r.display_name)} <span style="font-size:0.85rem;color:var(--cyan);">(${(r.confidence*100).toFixed(1)}% confidence)</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;">
+        <div class="pump-box"><span>Methane / LPG Est:</span><strong style="color:var(--amber);">${r.methane_ppm} ppm</strong></div>
+        <div class="pump-box"><span>CO2-eq / Air Est:</span><strong style="color:var(--cyan);">${r.co2_eq_ppm} ppm</strong></div>
+        <div class="pump-box"><span>Recommended Pumps:</span><strong>${r.recommended_pumps} Pump(s)</strong></div>
+        <div class="pump-box"><span>Harmful?</span><strong style="color:${r.is_harmful ? 'var(--red)' : 'var(--emerald)'};">${r.is_harmful ? 'YES — Action Needed' : 'NO — Safe'}</strong></div>
+      </div>
+      <div style="margin:10px 0;"><strong>Top AI Probabilities:</strong><div style="margin-top:6px;">${probsHtml}</div></div>
+      <div style="margin-top:12px;"><strong>Safety Protocol:</strong><ul class="advice-list">${(r.safety_steps || []).map(s => `<li>${esc(s)}</li>`).join("")}</ul></div>
+      <div class="first-aid-box"><strong style="color:var(--cyan);">First-Aid:</strong> ${esc(r.first_aid || "")}</div>
+    `;
+  }
+
+  // ---------------- Memory & Events Table ----------------
+  function applyMemory(m) {
+    if (!m) return;
+    memoryData = m;
+    const s = m.stats || {};
+    document.getElementById("evtCountBadge").textContent = s.events || 0;
+    document.getElementById("memTotalEvents").textContent = s.events || 0;
+    document.getElementById("memHarmfulEvents").textContent = s.harmful_events || 0;
+    document.getElementById("memTelemetryRows").textContent = s.telemetry_rows || 0;
+    document.getElementById("memMsgCount").textContent = s.messages || 0;
+    document.getElementById("memSessionsSub").textContent = `${s.sessions || 0} sessions saved`;
+
+    renderEventsTable();
+    const mb = document.getElementById("memMessagesBody");
+    const msgs = m.messages || [];
+    mb.innerHTML = msgs.length
+      ? msgs.slice().reverse().map(x => `<tr><td>${esc((x.created_at || "").replace("T", " "))}</td><td><span class="pill ${x.role === 'user' ? 'info' : 'ok'}">${esc(x.role)}</span></td><td>${esc(x.content)}</td></tr>`).join("")
+      : `<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:18px;">No messages archived yet.</td></tr>`;
+  }
+
+  function renderEventsTable() {
+    const flt = document.getElementById("evtStateFilter").value;
+    const rows = (memoryData.events || []).filter(e => flt === "ALL" || e.state_name === flt);
+    const tb = document.getElementById("eventsBody");
+    if (!rows.length) {
+      tb.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">No matching events recorded yet.</td></tr>`;
+      return;
+    }
+    tb.innerHTML = rows.map(e => `
+      <tr>
+        <td style="white-space:nowrap;">${esc((e.created_at || "").replace("T", " "))}</td>
+        <td><span class="pill ${e.source === 'LIVE' ? 'ok' : 'warn'}">${esc(e.source)}</span></td>
+        <td><strong>${esc(e.state_name)}</strong></td>
+        <td><span class="pill ${harmClass(e.harmfulness_level)}">${esc(e.harmfulness_level)}</span></td>
+        <td>${e.temp_c ?? "--"}</td>
+        <td>${e.hum_pct ?? "--"}</td>
+        <td>${e.mq5_v ?? "--"}V / <strong>${e.methane_ppm ?? 0} ppm</strong></td>
+        <td>${e.mq135_v ?? "--"}V / <strong>${e.co2_eq_ppm ?? 400} ppm</strong></td>
+        <td>${e.exhaust_pump_on ? "ON" : "OFF"} / ${e.intake_pump_on ? "ON" : "OFF"}</td>
+        <td style="font-size:0.77rem;color:var(--muted);max-width:260px;">${esc(e.advice)}</td>
+      </tr>
+    `).join("");
+  }
+
+  async function refreshMemory() {
+    try {
+      const r = await fetch(apiBase() + "/api/memory");
+      applyMemory(await r.json());
+    } catch (e) {}
+  }
+
+  // ---------------- AI Results & Confusion Matrices ----------------
+  function renderMatrixTable(containerId, mat, heat = false) {
+    const el = document.getElementById(containerId);
+    if (!mat || !mat.headers || !mat.headers.length) {
+      el.innerHTML = `<div style="padding:18px;color:var(--muted);">No CSV data found in reports/.</div>`;
+      return;
+    }
+    let maxVal = 1;
+    if (heat) {
+      mat.rows.forEach(r => r.slice(1).forEach(v => { const n = Number(v); if (n > maxVal) maxVal = n; }));
+    }
+    el.innerHTML = `
+      <table>
+        <thead><tr>${mat.headers.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+        <tbody>
+          ${mat.rows.map((r, ri) => `<tr>${r.map((cell, ci) => {
+            if (!heat || ci === 0) return `<td>${ci === 0 ? `<strong>${esc(cell)}</strong>` : esc(cell)}</td>`;
+            const n = Number(cell) || 0;
+            const alpha = Math.min(0.85, (n / maxVal) * 0.8 + (n > 0 ? 0.08 : 0));
+            const bg = (ci - 1 === ri) ? `rgba(16,185,129,${alpha})` : `rgba(239,68,68,${Math.min(0.6, alpha)})`;
+            return `<td style="background:${n > 0 ? bg : 'transparent'};text-align:center;font-weight:${n > 0 ? 700 : 400};">${esc(cell)}</td>`;
+          }).join("")}</tr>`).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function renderReports() {
+    const r = reportsData || {};
+    const s = r.summary || {};
+    const m8 = s.metrics_8class || {};
+    const mb = s.metrics_binary || {};
+    const rh = s.real_hardware_holdout || {};
+
+    document.getElementById("resAcc").textContent = m8.accuracy ? `${(m8.accuracy * 100).toFixed(2)}%` : "--%";
+    document.getElementById("resTestRows").textContent = s.synthetic_test_rows ? `Test n=${s.synthetic_test_rows.toLocaleString()} | Train n=${(s.synthetic_train_rows || 0).toLocaleString()}` : "Held-out benchmark";
+    document.getElementById("resF1").textContent = m8.macro_f1 ? Number(m8.macro_f1).toFixed(4) : "--";
+    document.getElementById("resAuc").textContent = `ROC-AUC: ${m8.macro_roc_auc || "--"} | LogLoss: ${m8.log_loss || "--"}`;
+    document.getElementById("resBinAcc").textContent = mb.accuracy ? `${(mb.accuracy * 100).toFixed(2)}%` : "--%";
+    document.getElementById("resBrier").textContent = `Macro F1: ${mb.macro_f1 || "--"} | Brier: ${mb.brier_score || "--"}`;
+    if (rh.real) {
+      const hybTxt = rh.hybrid_real_mq135 ? ` | Elevated MQ-135: ${(rh.hybrid_real_mq135.accuracy * 100).toFixed(1)}%` : "";
+      document.getElementById("resRealAcc").textContent = `${(rh.real.accuracy * 100).toFixed(2)}%`;
+      document.getElementById("resRealSub").textContent = `Real Normal (n=${rh.real.samples})${hybTxt}`;
+    }
+
+    renderMatrixTable("cm8Container", r.cm_8class, true);
+    renderMatrixTable("crContainer", r.classification_report, false);
+
+    document.getElementById("reportFilesList").innerHTML = (r.files || []).map(f =>
+      `<a class="btn btn-ghost" href="${esc(f.download_url)}" style="text-decoration:none;">&#11015; ${esc(f.name)} (${f.size_kb} KB)</a>`
+    ).join("") || `<span style="color:var(--muted);">No report files found.</span>`;
+
+    document.getElementById("reportsGallery").innerHTML = (r.images || []).map(img => `
+      <div class="img-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="font-size:0.9rem;">${esc(img.title)}</strong>
+          <a class="btn btn-cyan" href="${esc(img.download_url)}" style="text-decoration:none;padding:6px 11px;font-size:0.75rem;">Download PNG</a>
+        </div>
+        <img src="${esc(img.url)}" alt="${esc(img.title)}" onclick="zoomImg('${esc(img.url)}', '${esc(img.title)}')" />
+      </div>
+    `).join("") || `<div style="color:var(--muted);">No PNG graphs found in ~/enviroguard/reports/.</div>`;
+  }
+
+  function zoomImg(url, title) {
+    document.getElementById("lightboxImg").src = url;
+    document.getElementById("lightboxCap").textContent = title;
+    document.getElementById("lightbox").classList.add("show");
+  }
+
+  // ---------------- Commands & WebSocket ----------------
+  async function postJSON(path, body) {
+    const res = await fetch(apiBase() + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return await res.json();
+  }
+
+  function sendCmd(action, extra = {}) {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ action, ...extra }));
+    } else {
+      postJSON("/api/command", { action, ...extra }).then(r => { if (window._cloudPollOnce) setTimeout(window._cloudPollOnce, 120); return r; }).then(r => {
+        if (r && r.message) showToast(r.message);
+      }).catch(() => showToast("Raspberry Pi unreachable."));
+    }
+  }
+
+  function toggleDetection() {
+    sendCmd("detect", { enabled: !latestSnap.detection_active });
+  }
+
+  function downloadExcel() {
+    window.location.href = apiBase() + "/api/export/excel";
+    showToast("Generating & downloading Excel workbook...");
+  }
+
+  function applyInit(p) {
+    if (!p) return;
+    if (p.network) {
+      document.getElementById("netInfo").textContent =
+        `Wi-Fi Dashboard: http://${p.network.ip}:${p.network.http_port} · MQ-5 · MQ-135 · DHT22 · 8-State AI · Gemini Live`;
+    }
+    if (p.states) buildSimButtons(p.states);
+    if (p.telemetry_history) {
+      p.telemetry_history.slice(-N_PTS).forEach(r => {
+        pushV(hist.ch4, r.methane_ppm);
+        pushV(hist.co2, r.co2_eq_ppm);
+        pushV(hist.temp, r.temp_c);
+        pushV(hist.hum, r.hum_pct);
+        pushV(hist.aq, r.air_quality_pct);
+      });
+    }
+    if (p.telemetry) updateTelemetry(p.telemetry);
+    if (p.voice) updateVoiceUI(p.voice);
+    if (p.memory) {
+      applyMemory(p.memory);
+      const msgs = p.memory.messages || [];
+      if (msgs.length) {
+        document.getElementById("chatFeed").innerHTML = "";
+        msgs.slice(-25).forEach(m => appendTranscript(m.role, m.content, (m.created_at || "").slice(11, 19)));
+      }
+    }
+    if (p.reports) {
+      reportsData = p.reports;
+      renderReports();
+    }
+    renderGraphs();
+  }
+
+  function connectWS() {
+    clearTimeout(retryTimer);
+    if (ws) { try { ws.close(); } catch (e) {} }
+    if (window.location.protocol === "https:") {
+      setPill("wsPill", "ok", "Cloud Live (HTTPS)");
+      if (!window._cloudPollTimer) {
+        window._cloudPollOnce = () => fetch(apiBase() + "/api/state", { cache: "no-store" }).then(r => r.json()).then(p => {
+          if (!p) return;
+          if (!window._didCloudInit && typeof applyInit === "function") { window._didCloudInit = true; applyInit(p); return; }
+          if (p.aac && typeof renderAAC === "function") renderAAC(p.aac);
+          if (p.sensors && typeof updateSensorsUI === "function") updateSensorsUI(p.sensors);
+          if (p.telemetry && typeof updateTelemetry === "function") updateTelemetry(p.telemetry);
+          if (p.voice && typeof updateVoiceUI === "function") updateVoiceUI(p.voice);
+          if (p.lcd && typeof updateLcdUI === "function") updateLcdUI(p.lcd);
+          if (p.history && typeof applyHistory === "function") applyHistory(p.history);
+          if (p.memory && typeof applyMemory === "function") applyMemory(p.memory);
+          if (p.data && typeof applyDashData === "function") applyDashData(p.data);
+        }).catch(() => {});
+        window._cloudPollTimer = setInterval(window._cloudPollOnce, 750);
+      }
+      return;
+    }
+    ws = new WebSocket(`ws://${host}:${wsPort}`);
+    ws.onopen = () => setPill("wsPill", "ok", `Connected (${host})`);
+    ws.onclose = () => {
+      setPill("wsPill", "danger", "Disconnected — Retrying...");
+      retryTimer = setTimeout(connectWS, 3000);
+    };
+    ws.onmessage = ev => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type === "init") applyInit(m.payload);
+      else if (m.type === "telemetry") {
+        updateTelemetry(m.data);
+        if (m.voice) updateVoiceUI(m.voice);
+      } else if (m.type === "voice_status") updateVoiceUI(m.voice);
+      else if (m.type === "transcript") appendTranscript(m.role, m.text, m.timestamp);
+      else if (m.type === "turn_complete" || m.type === "memory_update") {
+        if (m.memory) applyMemory(m.memory);
+      } else if (m.type === "toast") showToast(m.message);
+      else if (m.type === "command_result" && m.result && m.result.message) showToast(m.result.message);
+    };
+  }
+
+  fetch(apiBase() + "/api/state").then(r => r.json()).then(applyInit).catch(() => {});
+  connectWS();
+  window.addEventListener("resize", renderGraphs);
+</script>
+
+<script>
+(function(){
+  if (!window.location.hostname.endsWith("github.io")) return;
+  window._piCloudUrl = "";
+  window.apiBase = () => window._piCloudUrl;
+  async function syncFromGithub() {
+    try {
+      const r = await fetch("./tunnel.json?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) throw new Error("no tunnel");
+      const j = await r.json();
+      if (!j.url) throw new Error("empty url");
+      window._piCloudUrl = j.url.replace(/\/$/, "");
+      const st = await fetch(window._piCloudUrl + "/api/state", { cache: "no-store" });
+      if (!st.ok) throw new Error("pi offline");
+      const p = await st.json();
+      if (typeof setPill === "function") setPill("wsPill", "ok", "Raspberry Pi Online (Cloud)");
+      if (!window._ghInitDone && typeof applyInit === "function") { window._ghInitDone = true; applyInit(p); }
+      else {
+        if (p.aac && typeof renderAAC === "function") renderAAC(p.aac);
+        if (p.sensors && typeof updateSensorsUI === "function") updateSensorsUI(p.sensors);
+        if (p.telemetry && typeof updateTelemetry === "function") updateTelemetry(p.telemetry);
+        if (p.voice && typeof updateVoiceUI === "function") updateVoiceUI(p.voice);
+        if (p.lcd && typeof updateLcdUI === "function") updateLcdUI(p.lcd);
+        if (p.history && typeof applyHistory === "function") applyHistory(p.history);
+        if (p.memory && typeof applyMemory === "function") applyMemory(p.memory);
+        if (p.data && typeof applyDashData === "function") applyDashData(p.data);
+      }
+    } catch (e) {
+      if (typeof setPill === "function") setPill("wsPill", "danger", "Raspberry Pi Offline — Waiting...");
+    }
+  }
+  setInterval(syncFromGithub, 2000);
+  window.addEventListener("load", syncFromGithub);
+})();
+</script>
+
+</body>
+</html>
